@@ -1,0 +1,171 @@
+1. System Overview
+The system is designed to automate and manage business processes within Salesforce. It provides users with a centralized platform to create, track, update, and monitor records while reducing manual effort through automation.
+Key Features
+Record management
+Automated approvals
+Notifications and alerts
+Data validation
+Reporting and dashboards
+User-friendly Lightning UI
+2. Architecture Diagram
++-------------------+
+|  Lightning Web    |
+|  Components (LWC) |
++---------+---------+
+          |
+          v
++-------------------+
+| Salesforce UI     |
++---------+---------+
+          |
+          v
++-------------------+
+| Flows & Workflows |
++---------+---------+
+          |
+          v
++-------------------+
+| Apex Classes      |
+| Apex Triggers     |
++---------+---------+
+          |
+          v
++-------------------+
+| Custom Objects    |
+| Standard Objects  |
++-------------------+
+Plain text
+3. Objects & Relationships
+Custom Objects
+Customer
+Customer Name
+Email
+Phone
+Order
+Order Number
+Status
+Amount
+Product
+Product Name
+Price
+Relationships
+Plain text
+Customer (1)
+    |
+    |--< Order (Many)
+
+Order (Many)
+    |
+    |--< Product (Many)
+One Customer can have many Orders.
+One Order can contain multiple Products.
+4. Validation Rules
+Example 1
+Prevent order amount from being negative.
+Salesforce
+Amount__c < 0
+Error Message:
+Order amount cannot be negative.
+Example 2
+Require customer email.
+Salesforce
+ISBLANK(Email__c)
+Error Message:
+Email is mandatory.
+5. Flow Explanations
+Record Creation Flow
+User creates Order.
+Flow validates data.
+Flow updates status.
+Notification sent to manager.
+Approval Flow
+Order amount exceeds threshold.
+Approval request generated.
+Manager approves/rejects.
+Order status updated automatically.
+6. Apex Logic
+Trigger Example
+Apex
+trigger OrderTrigger on Order__c (before insert) {
+    for(Order__c ord : Trigger.new) {
+        if(ord.Amount__c < 0) {
+            ord.addError('Amount cannot be negative');
+        }
+    }
+}
+Apex Class Example
+Apex
+public class OrderService {
+    public static void updateStatus(Id orderId) {
+        Order__c ord = [
+            SELECT Id, Status__c
+            FROM Order__c
+            WHERE Id = :orderId
+        ];
+
+        ord.Status__c = 'Processed';
+        update ord;
+    }
+}
+7. LWC Screens
+Home Dashboard
+Summary cards
+Recent records
+Reports
+Customer Screen
+Customer details
+Edit customer information
+Order Screen
+Create order
+Update order status
+View order history
+Plain text
++-----------------------+
+| Customer Details      |
++-----------------------+
+| Name                  |
+| Email                 |
+| Phone                 |
++-----------------------+
+| Save | Cancel         |
++-----------------------+
+8. Workflow Explanation
+Order Processing Workflow
+Plain text
+Create Order
+      |
+      v
+Validate Data
+      |
+      v
+Approval Required?
+   /      \
+ Yes      No
+  |         |
+  v         v
+Manager   Process
+Approval  Order
+  |
+  v
+Update Status
+  |
+  v
+Send Notification
+9. Scaling Considerations
+Performance
+Use bulkified Apex code.
+Avoid SOQL queries inside loops.
+Use selective queries.
+Security
+Role hierarchy.
+Profiles and Permission Sets.
+Field-Level Security.
+Maintainability
+Reusable Flows.
+Modular Apex Classes.
+Version control using GitHub.
+Future Enhancements
+API integrations.
+Mobile support.
+AI-powered recommendations.
+Advanced analytics dashboards.
